@@ -26,9 +26,12 @@ h3{font-size:clamp(33px,3.1vw,46px);line-height:.96}
 .band{position:relative;padding:clamp(64px,8.5vw,128px) var(--pad)}
 .intro{max-width:640px;margin-top:18px;font-size:19px}
 .note{font-size:15px;line-height:1.5}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:10px 24px;border:0;background:var(--red);color:#fff;font:600 17px/1.2 Onest,system-ui,Arial,sans-serif;text-decoration:none;cursor:pointer;transition:transform 160ms var(--ease-out),background-color 200ms ease;touch-action:manipulation}
+.btn{--bb:var(--red);--bt:#fff;position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;min-height:64px;padding:12px 40px;border:0;background:none;color:var(--bt);font:800 28px/1 var(--tall);letter-spacing:.012em;text-align:center;text-decoration:none;cursor:pointer;transition:transform 160ms var(--ease-out);touch-action:manipulation}
+.btn::before{content:"";position:absolute;inset:0;z-index:-2;background:var(--bb) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='7'%3E%3Cpath d='M0 .5L4 4.5L8 .5' fill='none' stroke='rgba(32,9,11,.13)' stroke-width='1.6'/%3E%3C/svg%3E");transition:background-color 200ms ease;-webkit-mask:conic-gradient(from 45deg at left,transparent,#000 1deg 89deg,transparent 90deg) left/51% 10.7px repeat-y,conic-gradient(from -135deg at right,transparent,#000 1deg 89deg,transparent 90deg) right/51% 10.7px repeat-y;mask:conic-gradient(from 45deg at left,transparent,#000 1deg 89deg,transparent 90deg) left/51% 10.7px repeat-y,conic-gradient(from -135deg at right,transparent,#000 1deg 89deg,transparent 90deg) right/51% 10.7px repeat-y}
+.btn::after{content:"";position:absolute;inset:7px 14px;z-index:-1;opacity:.85;background:linear-gradient(90deg,currentColor 62%,transparent 0) 0 0/14px 2px repeat-x,linear-gradient(90deg,currentColor 62%,transparent 0) 0 100%/14px 2px repeat-x,linear-gradient(currentColor 62%,transparent 0) 0 0/2px 14px repeat-y,linear-gradient(currentColor 62%,transparent 0) 100% 0/2px 14px repeat-y}
+@keyframes shov{to{background-position:14px 0,-14px 100%,0 -14px,100% 14px}}
 .btn:active{transform:scale(.97)}
-.btn.inv{background:#fff;color:var(--red)}
+.btn.inv{--bb:#fff;--bt:var(--red)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .draft{background:var(--ink);color:#fff;padding:8px var(--pad);font-size:14px}
 .skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:#fff;padding:12px;z-index:9}
@@ -40,7 +43,7 @@ nav{display:flex;gap:26px}
 nav a{flex:none;position:relative;text-decoration:none;padding:12px 0}
 nav a::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:3px;background:var(--red);transform:scaleX(0);transform-origin:0 50%;transition:transform 200ms var(--ease-out)}
 nav a[aria-current]::after{transform:none}
-.zv{min-height:46px;padding:8px 18px;font-size:16px;white-space:nowrap}
+.zv{min-height:52px;padding:8px 28px;font-size:23px;white-space:nowrap}.zv::after{inset:6px 12px}
 @media(max-width:1120px){header .w{flex-wrap:wrap;gap:0 18px}nav{order:3;width:100%;overflow-x:auto;scrollbar-width:none;gap:22px}nav a{white-space:nowrap}}
 #cloth{width:100%;height:clamp(250px,calc(100svh - 425px),560px);background:var(--deep)}
 .hello.band{padding-block:clamp(26px,2.8vw,42px) clamp(40px,4.4vw,64px)}
@@ -92,7 +95,7 @@ nav a[aria-current]::after{transform:none}
 .filmrow:nth-of-type(even){grid-template-columns:minmax(0,7fr) minmax(0,4fr)}.filmrow:nth-of-type(even) .film{order:2}
 .film{position:relative;max-width:420px;width:100%;margin-inline:auto}
 video{width:100%;height:auto;background:var(--ink);border:9px solid #fff;cursor:pointer}
-.snd{width:100%;border:9px solid #fff;border-top:0;min-height:58px}
+.snd{width:100%;min-height:58px;background:#fff}.snd::before,.snd::after{display:none}
 .filmrow h3{font-size:clamp(44px,5vw,74px)}
 .filmrow p,.filmrow ol{margin-top:18px;max-width:600px}
 .filmrow ol{padding-left:1.25em;display:grid;gap:10px}
@@ -148,9 +151,11 @@ button,.btn,summary,.chips span{user-select:none;-webkit-user-select:none;touch-
 .chips input:checked+span{background:var(--ink);color:#fff}.chips input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
 .brief .fld>input,.brief textarea{width:100%;margin-top:8px;border:2px solid var(--ink);border-radius:0;padding:13px 14px;font:17px/1.45 Onest,system-ui,Arial,sans-serif;color:var(--ink);background:#fff;resize:vertical}
 .brief ::placeholder{color:#7a5f62}
-.brief .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.brief .btn{flex:1 1 220px;background:var(--red);color:#fff}
+.brief .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.brief .btn{flex:1 1 220px}
 .brief .note{margin-top:12px}.brief :focus-visible{outline-color:var(--blue)!important}
-.btn.line{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn.line{--bt:var(--ink);padding:12px 4px}.btn.line::before{display:none}
+.btn.line::after{inset:auto 0 6px;height:9px;opacity:1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='9'%3E%3Cpath d='M-13 4.5C-8.7 8.7 -4.3 8.7 0 4.5C4.3 .3 8.7 .3 13 4.5S21.7 8.7 26 4.5C30.3 .3 34.7 .3 39 4.5' fill='none' stroke='%23c4161c' stroke-width='2.6'/%3E%3C/svg%3E") 0 0/26px 9px repeat-x}
+@keyframes nit{to{background-position:26px 0}}
 .brief .fld,.brief .kuda{margin-top:20px}.brief .fld small{font-weight:400;font-size:15px;color:#6d5456;margin-left:6px}
 .brief .fld>input{min-height:52px;resize:none}
 .brief .fld>input:focus-visible,.brief textarea:focus-visible{outline:2px solid var(--blue);outline-offset:0;border-color:var(--blue)}
@@ -159,7 +164,7 @@ button,.btn,summary,.chips span{user-select:none;-webkit-user-select:none;touch-
 .da{display:flex;gap:12px;align-items:flex-start;cursor:pointer;font-size:16px;line-height:1.4}.da input{flex:none;width:24px;height:24px;margin:0;accent-color:var(--red)}
 .brief .btn:disabled{opacity:.65;cursor:progress}
 .gotovo{outline:none}.gotovo h3{font:800 clamp(34px,3.4vw,50px)/1 var(--tall);color:var(--red);margin-bottom:12px}
-.go.pervoe{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 0}.pervoe .btn{min-width:220px}
+.go.pervoe{display:flex;flex-wrap:wrap;align-items:center;gap:12px 38px;margin:26px 0 0}
 .zad{background:var(--red);color:#fff}.zh,.zadachi li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr) 116px;gap:clamp(18px,3vw,48px);align-items:center}
 .zh{margin-top:clamp(26px,3vw,44px);padding-bottom:12px;font-weight:600}
 .zadachi{list-style:none}@media(max-width:760px){.zadachi{margin-top:22px}}.zadachi li{border-top:2px solid rgba(255,255,255,.45);padding:20px 0;font-size:18px;line-height:1.4}
@@ -254,10 +259,10 @@ footer .w{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between
 .src6 p{margin-top:8px}
 @media(hover:hover) and (pointer:fine){
 a.veer:hover img:nth-child(1){transform:translate(-32cqw,2cqw) rotate(-14deg)}a.veer:hover img:nth-child(2){transform:translate(-11cqw,-3cqw) rotate(-5deg)}a.veer:hover img:nth-child(3){transform:translate(11cqw,-3cqw) rotate(5deg)}a.veer:hover img:nth-child(4){transform:translate(32cqw,2cqw) rotate(14deg)}
-.faq summary:hover{color:var(--red)}.mini button:hover{opacity:1}.chips label:hover input:not(:checked)+span{background:var(--ice)}.brief .btn:hover{background:var(--deep)}.btn.line:hover{background:var(--ice)}
+.faq summary:hover{color:var(--red)}.mini button:hover{opacity:1}.chips label:hover input:not(:checked)+span{background:var(--ice)}.btn:hover::after{animation:shov 700ms linear infinite}.btn.line:hover::after{animation:nit 900ms linear infinite}
 #keys button:hover:not([aria-pressed=true]){background:#e9e6da}
 nav a:hover::after{transform:none}
-.btn:hover{background:var(--deep)}.btn.inv:hover{background:var(--ice)}
+.btn:hover{--bb:var(--deep)}.btn.inv:hover{--bb:#fff}
 a:hover{text-decoration-thickness:2px}
 .pic:hover img{transform:scale(1.03)}
 .cat li::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:4px;background:repeating-linear-gradient(90deg,var(--red) 0 14px,#fff 14px 20px);transform:scaleX(0);transform-origin:0 50%;transition:transform 260ms var(--ease-out);z-index:1}
@@ -287,8 +292,8 @@ header .w{flex-wrap:wrap;gap:0 18px}nav{width:100%;overflow-x:auto;scrollbar-wid
 }
 @media(max-width:460px){.facts div,.facts div:nth-child(2){grid-column:span 12}.bo{aspect-ratio:13/10}}@media(max-width:360px){.bo{aspect-ratio:1/1.02}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}@view-transition{navigation:none}#log .src li.go::before{animation:none}.pic img,.cat canvas,.cat li::after{transition:none!important}.cat li:hover canvas{transform:none}.pic:hover img{transform:none}.js .knit>*{clip-path:none;transition:none}.js .steps::before{clip-path:none;transition:none}.sys.in path.go{animation:none}.js .bo li{opacity:1;transform:none;transition:none}.veer img{transition:none}}
-@media(max-width:430px){header .w{gap:0 10px}.logo img{height:clamp(24px,7.9vw,32px)}.zv{padding:8px 12px;font-size:15px}}
-@media(max-width:430px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}.pervoe .btn{flex:1 1 100%}}
+@media(max-width:430px){header .w{gap:0 10px}.logo img{height:clamp(24px,7.9vw,32px)}.zv{min-height:48px;padding:8px 22px;font-size:21px}.zv::after{inset:5px 11px}}
+@media(max-width:430px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}.go.pervoe{flex-direction:column;align-items:stretch;gap:8px}.pervoe .btn.line{align-self:center}}
 @media(min-width:761px){.hello h1{white-space:nowrap}}
 .dalshe{margin:24px 0 8px;padding:0;list-style:none;counter-reset:d;font-size:19px;line-height:1.4}.dalshe li{counter-increment:d;display:flex;gap:16px;align-items:baseline;padding:11px 0;border-top:2px solid rgba(255,255,255,.4)}.dalshe li:last-child{border-bottom:2px solid rgba(255,255,255,.4)}.dalshe li::before{content:counter(d);font:800 30px/1 var(--tall);min-width:14px}
 .brief .fld small{white-space:nowrap}
@@ -302,13 +307,14 @@ sub{font:inherit;font-size:.55em;line-height:0;vertical-align:baseline;position:
 @media(max-width:430px){nav a[href$="#kak"]{display:none}nav{gap:18px}}
 @media(min-width:761px){.mini{contain:size;grid-template-rows:repeat(7,minmax(0,1fr));align-content:stretch}.mini button{min-height:0}.mini img{height:100%;aspect-ratio:auto}}
 .niz{display:none}
-@media(max-width:760px){.niz{display:flex;position:fixed;z-index:8;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));box-shadow:0 0 0 2px #fff,0 10px 26px rgba(32,9,11,.35);transform:translateY(calc(100% + 40px));visibility:hidden;transition:transform 240ms var(--ease-out),visibility 240ms}.niz.on{transform:none;visibility:visible}.niz.on:active{transform:scale(.98)}}
+@media(max-width:760px){.niz{display:flex;position:fixed;z-index:8;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 8px 14px rgba(32,9,11,.4));transform:translateY(calc(100% + 40px));visibility:hidden;transition:transform 240ms var(--ease-out),visibility 240ms}.niz.on{transform:none;visibility:visible}.niz.on:active{transform:scale(.98)}}
 @media(prefers-reduced-motion:reduce){.niz{transition:none}}
 .bo.sin{background:#143a78}.bo.sin li:nth-child(2){background:#dce8ff}
 .kadry{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,1.6vw,24px);margin-top:clamp(28px,4vw,54px)}.kadry img{width:100%;height:auto}
 @media(max-width:760px){.kadry{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.btn:hover::after{animation:none!important}}
 </style></head><body>
-<a class="skip" href="#main">К содержанию</a><header><div class="w"><a class="logo" href="../../"><img src="../../img/studiya-vyaz.svg?v=68809adf" width="928" height="178" alt="Студия «Вязь», на главную"></a><nav aria-label="Разделы"><a href="../../#katalog">Каталог</a><a href="../../#raboty" aria-current="page">Работы</a><a href="../../#roliki">Ролики</a><a href="../../konnektor/">Коннектор</a><a href="../../#kak">Как работаем</a></nav><a class="btn zv" href="../../#svyaz">Оставить заявку</a></div></header><a class="btn niz" href="#svyaz">Оставить заявку</a><main id="main"><div class="braid"></div><section class="band top red films" data-tile="tred romby"><div class="w two"><div><h1>PixelTap</h1><p class="intro">Официальный сайт марки косметики: 40 средств, шесть линеек и прямые кнопки в магазины на Ozon и Wildberries.</p><p class="go"><a class="btn inv" href="https://pixeltapi.ru" target="_blank" rel="noopener">Открыть pixeltapi.ru</a></p></div><div class="oblo"><img style="view-transition-name:w-pixeltap" src="../../img/obl-pixeltap.webp?v=f616267e" alt="" width="1280" height="800"></div></div></section><div class="braid"></div>
+<a class="skip" href="#main">К содержанию</a><header><div class="w"><a class="logo" href="../../"><img src="../../img/studiya-vyaz.svg?v=68809adf" width="928" height="178" alt="Студия «Вязь», на главную"></a><nav aria-label="Разделы"><a href="../../#katalog">Каталог</a><a href="../../#raboty" aria-current="page">Работы</a><a href="../../#roliki">Ролики</a><a href="../../konnektor/">Коннектор</a><a href="../../#kak">Как работаем</a></nav><a class="btn zv" href="../../#svyaz">Связаться</a></div></header><a class="btn niz" href="#svyaz">Связаться</a><main id="main"><div class="braid"></div><section class="band top red films" data-tile="tred romby"><div class="w two"><div><h1>PixelTap</h1><p class="intro">Официальный сайт марки косметики: 40 средств, шесть линеек и прямые кнопки в магазины на Ozon и Wildberries.</p><p class="go"><a class="btn inv" href="https://pixeltapi.ru" target="_blank" rel="noopener">Открыть pixeltapi.ru</a></p></div><div class="oblo"><img style="view-transition-name:w-pixeltap" src="../../img/obl-pixeltap.webp?v=f616267e" alt="" width="1280" height="800"></div></div></section><div class="braid"></div>
 <section class="band" data-tile="twhite kresty"><div class="w two"><div><h2>Сайт целиком</h2>
 <p class="intro">Марка продаётся только на маркетплейсах. Человек видел одну карточку и не знал, что средств сорок. Теперь весь ассортимент на одном сайте, а купить можно в два нажатия.</p>
 <ul class="can slim"><li><h3>Каталог</h3><p>Поиск и разделы, у каждого средства своя страница: состав, объём, для кого.</p></li>
@@ -323,7 +329,7 @@ sub{font:inherit;font-size:.55em;line-height:0;vertical-align:baseline;position:
 <p class="intro">На маленьком экране те же сорок средств и те же кнопки. Страницы лёгкие и открываются без ожидания.</p>
 <ul class="can slim"><li><h3>Без базы данных</h3><p>Готовые страницы лежат на сервере. Ломаться и взламывать почти нечего.</p></li><li><h3>Сам себя проверяет</h3><p>После обновления программа обходит сайт: страницы, картинки, ссылки, адреса, защищённое соединение.</p></li><li><h3>Легко менять</h3><p>Средство сняли с производства: убрали одну запись, и оно исчезло отовсюду.</p></li></ul></div></div></section>
 <section class="band ice" data-tile="tice zvezdy"><div class="w two para"><div><h2>Что вышло</h2><p class="intro">Сайт работает с 6 октября 2026 года, товары на нём меняются вместе с производством. Доли продаж не называем: покупают на маркетплейсах, и честно выделить заслугу сайта нельзя.</p></div><div><h2>Чей проект</h2><p class="intro">Сделан для семейного бизнеса одного из нас.</p></div></div></section>
-<div class="next"><div class="w">Следующая работа: <a href="../kartochki/">Карточки товаров</a></div></div><section class="band say" id="svyaz" data-tile="tred romby"><div class="w"><div><h2>Оставить заявку</h2><p class="intro">Техническое задание не нужно. Хватит пары слов: что делаете и что мешает. Ответим, возьмёмся ли, сколько это стоит и нужно ли вам это вообще.</p><ol class="dalshe"><li>Прочитаем и ответим сами, без менеджеров.</li><li>Зададим пару вопросов.</li><li>Назовём цену и срок до начала работы.</li></ol><p class="intro">Можно и без формы:</p><div class="go"><a class="btn inv" href="https://t.me/vyazstudio_bot">Написать в Telegram</a><a class="btn inv" href="mailto:studiovyaz@gmail.com">studiovyaz@gmail.com</a></div></div>
+<div class="next"><div class="w">Следующая работа: <a href="../kartochki/">Карточки товаров</a></div></div><section class="band say" id="svyaz" data-tile="tred romby"><div class="w"><div><h2>Давайте свяжемся</h2><p class="intro">Техническое задание не нужно. Хватит пары слов: что делаете и что мешает. Ответим, возьмёмся ли, сколько это стоит и нужно ли вам это вообще.</p><ol class="dalshe"><li>Прочитаем и ответим сами, без менеджеров.</li><li>Зададим пару вопросов.</li><li>Назовём цену и срок до начала работы.</li></ol><p class="intro">Можно и без формы:</p><div class="go"><a class="btn inv" href="https://t.me/vyazstudio_bot">Написать в Telegram</a><a class="btn inv" href="mailto:studiovyaz@gmail.com">studiovyaz@gmail.com</a></div></div>
 <form class="brief" id="brief" data-pismo data-bot="vyazstudio_bot" data-mail="studiovyaz@gmail.com" action="https://t.me/vyazstudio_bot" method="get" novalidate><fieldset><legend>Что вам нужно?</legend><div class="chips"><label><input type="checkbox" name="chto[]" value="сайт"><span>Сайт</span></label><label><input type="checkbox" name="chto[]" value="бот"><span>Бот</span></label><label><input type="checkbox" name="chto[]" value="ролик"><span>Ролик</span></label><label><input type="checkbox" name="chto[]" value="карточки товаров"><span>Карточки</span></label><label><input type="checkbox" name="chto[]" value="автоматизация"><span>Автоматизация</span></label><label><input type="checkbox" name="chto[]" value="другое"><span>Другое</span></label></div></fieldset>
 <div class="fld"><label for="z-imya">Как вас зовут <small>можно пропустить</small></label><input id="z-imya" name="imya" autocomplete="name" maxlength="80" aria-describedby="e-imya"><p class="err" id="e-imya"></p></div>
 <fieldset class="kuda"><legend>Как отправить?</legend><div class="chips dva"><label><input type="radio" name="gde" value="Telegram" checked><span>Telegram</span></label><label><input type="radio" name="gde" value="Почта"><span>Почта</span></label></div></fieldset>
@@ -332,4 +338,4 @@ sub{font:inherit;font-size:.55em;line-height:0;vertical-align:baseline;position:
 <div class="row"><button class="btn">Отправить в Telegram</button></div><p class="note" id="bstat" role="status">Откроется наш бот. Отвечаем там сами.</p></form></div></section>
 </main>
 <footer><div class="w"><span>Студия «Вязь»</span><a href="https://t.me/vyazstudio_bot" target="_blank" rel="noopener">Telegram</a><a href="mailto:studiovyaz@gmail.com">studiovyaz@gmail.com</a><span></span></div></footer>
-<script src="../../app.js?1798459308"></script></body></html>
+<script src="../../app.js?1798459470"></script></body></html>
