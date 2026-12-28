@@ -1,5 +1,6 @@
 # Настройки для хостинга (Apache). Собирает build.py. Переадресацию на https включать в панели Timeweb, не здесь: иначе возможен круг.
 Options -Indexes
+ErrorDocument 404 /404.html
 AddDefaultCharset utf-8
 AddType image/webp .webp
 AddType font/woff2 .woff2
