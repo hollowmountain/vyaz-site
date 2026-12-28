@@ -261,6 +261,21 @@ class Samolet {
 }
 for (const c of $$('[data-samolet]')) new Samolet(c)
 
+/* ---------- новогодняя версия: цены на 30% выше, но не дороже 15 000, и вязаный снег по странице ---------- */
+for (const sw of $$('[data-ng]')) {
+  const box = sw.closest('.ceny'), ask = box.querySelector('[data-z]'), z0 = ask.dataset.z; let cv, raf
+  const snow = on => {
+    cancelAnimationFrame(raf); if (cv) { cv.remove(); cv = null } if (!on || calm) return
+    cv = document.createElement('canvas'); cv.className = 'sneg'; cv.setAttribute('aria-hidden', 'true'); document.body.append(cv)
+    const dpr = Math.min(2, devicePixelRatio || 1), g = cv.getContext('2d'), [n, f] = M.star, kinds = [2, 2.8, 3.8].map(c => { const s = sprites('blue', c, c * .92, dpr)[0], k = document.createElement('canvas'); k.width = k.height = Math.ceil(12 * c * dpr); const q = k.getContext('2d'); for (let y = 0; y < 11; y++) for (let x = 0; x < n; x++) if (f(x, y)) q.drawImage(s, x * c * dpr, y * c * .92 * dpr); return k })
+    let W, H; const fit = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr }; fit()
+    const P = Array.from({length: W < 700 ? 16 : 34}, (_, i) => ({x: Math.random() * W, y: Math.random() * H - H, v: 26 + i % 3 * 16 + Math.random() * 12, a: Math.random() * 6, k: kinds[i % 3]}))
+    let t0 = performance.now(); const step = t => { if (!cv) return; if (innerWidth !== W || innerHeight !== H) fit(); const dt = Math.min(.05, (t - t0) / 1000); t0 = t; g.clearRect(0, 0, cv.width, cv.height); for (const p of P) { p.y += p.v * dt; p.a += dt; if (p.y > H + 50) { p.y = -50; p.x = Math.random() * W } g.drawImage(p.k, (p.x + Math.sin(p.a) * 16) * dpr, p.y * dpr) } raf = requestAnimationFrame(step) }; raf = requestAnimationFrame(step)
+  }
+  const set = () => { const on = sw.checked; for (const b of box.querySelectorAll('[data-n]')) b.textContent = 'от\u00a0' + (on ? Math.min(15000, Math.round(b.dataset.n * 1.3 / 100) * 100) : +b.dataset.n).toLocaleString('ru-RU').replace(/\s/g, '\u00a0') + '\u00a0₽'; box.classList.toggle('zima', on); ask.dataset.z = on ? z0.replace(/\.$/, ', новогодняя версия.') : z0; snow(on) }
+  sw.checked = false; sw.addEventListener('change', set)
+}
+
 /* ---------- обложки вяжутся сверху вниз, когда до них долистали ---------- */
 // обложка закрыта, пока не связалась, и браузер откладывает её загрузку: просим заранее
 const early = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { early.unobserve(e.target); for (const i of e.target.querySelectorAll('img')) i.loading = 'eager' } }, {rootMargin: '1200px 0px'})
