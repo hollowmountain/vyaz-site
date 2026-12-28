@@ -365,6 +365,7 @@ if (brief) {
       if (brief.gde.value === 'Telegram') {
         // отметки бот узнает из ссылки, а текст Telegram так передать не даёт: копируем
         const code = {сайт: 's', бот: 'b', ролик: 'r', 'карточки товаров': 'k', автоматизация: 'a', другое: 'd'}, bot = brief.dataset.bot
+        dispatchEvent(new Event('zayavka'))
         const url = 'https://t.me/' + bot + '?start=z-' + [...brief.querySelectorAll('[name="chto[]"]:checked')].map(i => code[i.value]).join('')
         const has = zad.value.trim() || brief.imya.value.trim(), put = has ? navigator.clipboard?.writeText(body()).then(() => true, () => false) : null
         const w = open(url, '_blank'); if (w) w.opener = null
@@ -372,6 +373,7 @@ if (brief) {
         const did = has ? await put : null
         stat.replaceChildren((has ? did ? 'Текст скопирован. В боте нажмите «Старт», вставьте его и отправьте.' : 'В боте нажмите «Старт» и напишите нам.' : 'В боте нажмите «Старт», и мы увидим, что вы отметили.') + ' Не открылся? Тогда ', a, ' или выберите «Почта».'); return
       }
+      dispatchEvent(new Event('zayavka'))
       const full = body()
       if (letter().length > 1900) { // почтовые программы обрезают или не открывают длинные ссылки
         try { await navigator.clipboard.writeText(full); location.href = letter().split('&body=')[0]; stat.textContent = 'Текст длинный, поэтому мы его скопировали. Вставьте в письмо и отправьте на ' + brief.dataset.mail + '.' } catch { stat.textContent = 'Текст длинный, почта его не откроет. Скопируйте его и пришлите на ' + brief.dataset.mail + '.' }
