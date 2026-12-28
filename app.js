@@ -261,18 +261,27 @@ class Samolet {
 }
 for (const c of $$('[data-samolet]')) new Samolet(c)
 
-/* ---------- новогодняя версия: цены на 30% выше, но не дороже 15 000, и вязаный снег по странице ---------- */
+/* ---------- новогодняя версия: цены примерно на 30% выше, до ровных тысяч, но не дороже 15 000, и снег по странице ---------- */
 for (const sw of $$('[data-ng]')) {
   const box = sw.closest('.ceny'), ask = box.querySelector('[data-z]'), z0 = ask.dataset.z; let cv, raf
   const snow = on => {
     cancelAnimationFrame(raf); if (cv) { cv.remove(); cv = null } if (!on || calm) return
     cv = document.createElement('canvas'); cv.className = 'sneg'; cv.setAttribute('aria-hidden', 'true'); document.body.append(cv)
-    const dpr = Math.min(2, devicePixelRatio || 1), g = cv.getContext('2d'), [n, f] = M.star, kinds = [2, 2.8, 3.8].map(c => { const s = sprites('blue', c, c * .92, dpr)[0], k = document.createElement('canvas'); k.width = k.height = Math.ceil(12 * c * dpr); const q = k.getContext('2d'); for (let y = 0; y < 11; y++) for (let x = 0; x < n; x++) if (f(x, y)) q.drawImage(s, x * c * dpr, y * c * .92 * dpr); return k })
+    const dpr = Math.min(2, devicePixelRatio || 1), g = cv.getContext('2d')
+    // луч из ствола и пар веточек [где на луче, длина]; центр: 0 пусто, 1 звёздочка, 2 шестиугольник
+    const F = [[[[.42, .3], [.66, .24], [.86, .13]], 1], [[[.5, .36], [.78, .2]], 2], [[[.34, .18], [.56, .3], [.78, .18]], 0], [[[.62, .34]], 2]]
+    const flake = ([vet, mid], r) => {
+      const k = document.createElement('canvas'), z = Math.ceil(r * 2.3 * dpr); k.width = k.height = z; const q = k.getContext('2d'); q.translate(z / 2, z / 2); q.scale(dpr, dpr); q.strokeStyle = '#3f74c4'; q.lineCap = q.lineJoin = 'round'; q.lineWidth = Math.max(1.1, r * .085)
+      for (let a = 0; a < 6; a++) { q.save(); q.rotate(a * Math.PI / 3); q.beginPath(); q.moveTo(0, 0); q.lineTo(0, -r); for (const [t, l] of vet) for (const d of [-1, 1]) { q.moveTo(0, -r * t); q.lineTo(d * r * l * .87, -r * (t + l * .5)) } q.stroke()
+        if (mid) { const m = r * (mid === 1 ? .2 : .3); q.beginPath(); q.moveTo(0, -m); q.lineTo(m * .866, -m / 2); q.stroke() } q.restore() }
+      return k
+    }
+    const kinds = [9, 13, 18, 11, 15, 23].map((r, i) => flake(F[i % 4], r))
     let W, H; const fit = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr }; fit()
-    const P = Array.from({length: W < 700 ? 16 : 34}, (_, i) => ({x: Math.random() * W, y: Math.random() * H - H, v: 26 + i % 3 * 16 + Math.random() * 12, a: Math.random() * 6, k: kinds[i % 3]}))
-    let t0 = performance.now(); const step = t => { if (!cv) return; if (innerWidth !== W || innerHeight !== H) fit(); const dt = Math.min(.05, (t - t0) / 1000); t0 = t; g.clearRect(0, 0, cv.width, cv.height); for (const p of P) { p.y += p.v * dt; p.a += dt; if (p.y > H + 50) { p.y = -50; p.x = Math.random() * W } g.drawImage(p.k, (p.x + Math.sin(p.a) * 16) * dpr, p.y * dpr) } raf = requestAnimationFrame(step) }; raf = requestAnimationFrame(step)
+    const P = Array.from({length: W < 700 ? 18 : 38}, (_, i) => ({x: Math.random() * W, y: Math.random() * H - H, v: 24 + i % 6 * 7 + Math.random() * 12, a: Math.random() * 6, r: Math.random() * 6, w: (Math.random() - .5) * .7, k: kinds[i % 6]}))
+    let t0 = performance.now(); const step = t => { if (!cv) return; if (innerWidth !== W || innerHeight !== H) fit(); const dt = Math.min(.05, (t - t0) / 1000); t0 = t; g.clearRect(0, 0, cv.width, cv.height); for (const p of P) { p.y += p.v * dt; p.a += dt; if (p.y > H + 50) { p.y = -50; p.x = Math.random() * W } p.r += p.w * dt; g.setTransform(1, 0, 0, 1, (p.x + Math.sin(p.a) * 16) * dpr, p.y * dpr); g.rotate(p.r); g.drawImage(p.k, -p.k.width / 2, -p.k.height / 2) } g.setTransform(1, 0, 0, 1, 0, 0); raf = requestAnimationFrame(step) }; raf = requestAnimationFrame(step)
   }
-  const set = () => { const on = sw.checked; for (const b of box.querySelectorAll('[data-n]')) b.textContent = 'от\u00a0' + (on ? Math.min(15000, Math.round(b.dataset.n * 1.3 / 100) * 100) : +b.dataset.n).toLocaleString('ru-RU').replace(/\s/g, '\u00a0') + '\u00a0₽'; box.classList.toggle('zima', on); ask.dataset.z = on ? z0.replace(/\.$/, ', новогодняя версия.') : z0; snow(on) }
+  const set = () => { const on = sw.checked; for (const b of box.querySelectorAll('[data-n]')) b.textContent = 'от\u00a0' + (on ? Math.min(15000, Math.round(b.dataset.n * 1.3 / 1000) * 1000) : +b.dataset.n).toLocaleString('ru-RU').replace(/\s/g, '\u00a0') + '\u00a0₽'; box.classList.toggle('zima', on); ask.dataset.z = on ? z0.replace(/\.$/, ', новогодняя версия.') : z0; snow(on) }
   sw.checked = false; sw.addEventListener('change', set)
 }
 
