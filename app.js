@@ -261,6 +261,14 @@ class Samolet {
 }
 for (const c of $$('[data-samolet]')) new Samolet(c)
 
+/* ---------- каталог: нажатая строка остаётся на месте, даже если выше неё закрылся длинный список ---------- */
+for (const s of $$('.cat summary')) s.addEventListener('click', e => {
+  e.preventDefault(); const d = s.parentElement, y = s.getBoundingClientRect().top, open = !d.open
+  for (const o of $$('.cat details')) o.open = false
+  d.open = open; const top = s.getBoundingClientRect().top
+  if (Math.abs(top - y) > 1) scrollTo({top: scrollY + top - y, behavior: 'instant'})
+})
+
 /* ---------- новогодняя версия: цены примерно на 30% выше, до ровных тысяч, но не дороже 15 000, и снег по странице ---------- */
 for (const sw of $$('[data-ng]')) {
   const box = sw.closest('.ceny'), ask = box.querySelector('[data-z]'), z0 = ask.dataset.z; let cv, raf
@@ -281,7 +289,7 @@ for (const sw of $$('[data-ng]')) {
     const P = Array.from({length: W < 700 ? 18 : 38}, (_, i) => ({x: Math.random() * W, y: Math.random() * H - H, v: 24 + i % 6 * 7 + Math.random() * 12, a: Math.random() * 6, r: Math.random() * 6, w: (Math.random() - .5) * .7, k: kinds[i % 6]}))
     let t0 = performance.now(); const step = t => { if (!cv) return; if (innerWidth !== W || innerHeight !== H) fit(); const dt = Math.min(.05, (t - t0) / 1000); t0 = t; g.clearRect(0, 0, cv.width, cv.height); for (const p of P) { p.y += p.v * dt; p.a += dt; if (p.y > H + 50) { p.y = -50; p.x = Math.random() * W } p.r += p.w * dt; g.setTransform(1, 0, 0, 1, (p.x + Math.sin(p.a) * 16) * dpr, p.y * dpr); g.rotate(p.r); g.drawImage(p.k, -p.k.width / 2, -p.k.height / 2) } g.setTransform(1, 0, 0, 1, 0, 0); raf = requestAnimationFrame(step) }; raf = requestAnimationFrame(step)
   }
-  const set = () => { const on = sw.checked; for (const b of box.querySelectorAll('[data-n]')) b.textContent = 'от\u00a0' + (on ? Math.min(15000, Math.round(b.dataset.n * 1.3 / 1000) * 1000) : +b.dataset.n).toLocaleString('ru-RU').replace(/\s/g, '\u00a0') + '\u00a0₽'; box.classList.toggle('zima', on); ask.dataset.z = on ? z0.replace(/\.$/, ', новогодняя версия.') : z0; snow(on) }
+  const set = () => { const on = sw.checked; for (const b of box.querySelectorAll('[data-n]')) b.textContent = 'от\u00a0' + (on ? Math.min(15000, Math.round(b.dataset.n * 1.3 / 1000) * 1000) : +b.dataset.n).toLocaleString('ru-RU').replace(/\s/g, '\u00a0') + '\u00a0₽'; box.classList.toggle('zima', on); for (const b of box.querySelectorAll('[data-n]')) { const t = b.closest('li').querySelector('div span'); t.dataset.t = t.dataset.t || t.textContent; t.textContent = t.dataset.t + (on && b.dataset.n * 1.3 > 15500 ? ', новогодний вид входит в цену' : '') } ask.dataset.z = on ? z0.replace(/\.$/, ', новогодняя версия.') : z0; snow(on) }
   sw.checked = false; sw.addEventListener('change', set)
 }
 
