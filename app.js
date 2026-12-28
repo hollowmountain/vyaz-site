@@ -44,20 +44,26 @@ const TILE = {
   romby: [24, (x, y) => { const d = Math.abs(x - 12) + Math.abs(y - 12), e = Math.min(x, 24 - x) + Math.min(y, 24 - y); return d === 12 || d === 5 || d < 2 || e === 5 || e < 2 }],
   zvezdy: [28, (x, y) => M.star[1](x - 1, y - 1) && x < 12 && y < 12 || M.star[1](x - 15, y - 15) && x > 14 && x < 26 && y > 14 && y < 26 || (x % 14 === 6 && y % 14 === 6)],
   glad: [8, () => false],
+  uzor: [136, (x, y) => { // полоса над формой: значки из шапки и синий зигзаг
+    if (y === 1 || y === 15 || y === 23) return 1
+    if (y > 2 && y < 14) for (const k of ['star', 'cursor', 'romb', 'chat', 'star', 'code', 'play']) { const m = M[k]; if (x < m[0]) return m[1](x, y - 3); x -= m[0]; if (x < 6) return 0; x -= 6 }
+    if (y > 16 && y < 22) { const z = Math.abs(x % 8 - 4); return z === y - 17 ? 1 : z > y - 17 ? 3 : 0 }
+    return 0
+  }, 25, 6, 5],
   kresty: [20, (x, y) => { const f = (a, b) => Math.abs(a) + Math.abs(b) < 2; return f(x - 5, y - 5) || f(x - 15, y - 15) }]
 }
 const tiles = () => {
-  const dpr = Math.min(2, devicePixelRatio || 1), cw = 9, ch = 8, made = {}
+  const dpr = Math.min(2, devicePixelRatio || 1), made = {}
   // лоскут вяжем, только когда часть страницы уже близко: иначе на телефоне долгий старт
   const near = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { near.unobserve(e.target); put(e.target) } }, {rootMargin: '900px 0px'})
   const put = el => {
     const key = el.dataset.tile
     if (!made[key]) {
-      const [col, pat] = key.split(' '), [n, on] = TILE[pat], sp = sprites(col, cw, ch, dpr), c = document.createElement('canvas')
-      c.width = n * cw * dpr; c.height = n * ch * dpr
+      const [col, pat] = key.split(' '), [n, on, m = n, cw = 9, ch = 8] = TILE[pat], sp = sprites(col, cw, ch, dpr), c = document.createElement('canvas')
+      c.width = n * cw * dpr; c.height = m * ch * dpr
       const q = c.getContext('2d'); q.fillStyle = PAL[col][0][1]; q.fillRect(0, 0, c.width, c.height)
-      for (let y = -1; y <= n; y++) for (let x = 0; x < n; x++) q.drawImage(sp[on(x, (y + n) % n) ? 1 : 0], x * cw * dpr, (y - .25) * ch * dpr)
-      made[key] = [`url(${c.toDataURL()})`, `${n * cw}px ${n * ch}px`]
+      for (let y = -1; y <= m; y++) for (let x = 0; x < n; x++) q.drawImage(sp[+on(x, (y + m) % m)], x * cw * dpr, (y - .25) * ch * dpr)
+      made[key] = [`url(${c.toDataURL()})`, `${n * cw}px ${m * ch}px`]
     }
     el.style.backgroundImage = made[key][0]; el.style.backgroundSize = made[key][1]
   }
@@ -184,6 +190,76 @@ for (const c of $$('canvas[data-motif]')) {
   for (let y = 0; y < 11; y++) for (let x = 0; x < n; x++) if (on(x, y)) { q.beginPath(); q.moveTo(x * d + 1.2, y * d + 1); q.lineTo(x * d + 2.4, y * d + 5.6); q.moveTo(x * d + 4.8, y * d + 1); q.lineTo(x * d + 3.6, y * d + 5.6); q.stroke() }
 }
 tiles()
+
+/* ---------- вязаный самолётик у формы: летит к форме и тянет за собой нить ---------- */
+class Samolet {
+  constructor(cv) {
+    this.cv = cv; this.g = cv.getContext('2d'); this.box = cv.parentElement; this.p = calm ? 1 : 0
+    new ResizeObserver(() => { const w = this.box.clientWidth, o = this.box.getBoundingClientRect().left; if (w && (w !== this.w || o !== this.o)) { this.w = w; this.o = o; this.setup() } }).observe(this.box)
+    if (!calm) { const io = new IntersectionObserver(e => { if (e[0].isIntersecting) { io.disconnect(); this.fly() } }, {threshold: .5}); io.observe(this.box) }
+  }
+  // строчка петель вдоль линии
+  chain(g, pts, size, col, dark) {
+    for (const [c, lw] of [[dark, .62], [col, .44]]) { g.strokeStyle = c; g.lineWidth = size * lw; g.lineCap = 'round'; g.beginPath()
+      for (let i = 0; i < pts.length - 1; i++) { const [x, y] = pts[i], [u, v] = pts[i + 1], l = Math.hypot(u - x, v - y) || 1, a = (u - x) / l * size, b = (v - y) / l * size
+        for (const k of [-1, 1]) { g.moveTo(x - a * .45 - k * b * .42, y - b * .45 + k * a * .42); g.lineTo(x + a * .3 - k * b * .08, y + b * .3 + k * a * .08) } }
+      g.stroke() }
+  }
+  line(a, b, step) { const n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / step)); return Array.from({length: n + 1}, (_, i) => [a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n]) }
+  // узор из петель с центром в точке
+  motif(g, name, x, y, c, pal, i) { const [n, on] = M[name], sp = sprites(pal, c, c * .92, this.dpr)[i]; for (let r = 0; r < 11; r++) for (let q = 0; q < n; q++) if (on(q, r)) g.drawImage(sp, x + (q - n / 2) * c, y + (r - 5.7) * c * .92, sp.width / this.dpr, sp.height / this.dpr) }
+  setup() {
+    const dpr = this.dpr = Math.min(2, devicePixelRatio || 1), W = this.w, H = this.H = this.box.clientHeight, O = this.o, cv = this.cv
+    cv.style.cssText = `left:${-O}px;width:${W + O}px;height:${H + 80}px`; cv.width = (W + O) * dpr; cv.height = (H + 80) * dpr // запас снизу, чтобы в полёте не обрезало крыло
+    const k = W * .64 / 1113, m = 10, P = ([x, y]) => [m + (x + 1113) * k, m + (y + 182) * k] // чертёж в единицах эскиза, нос в нуле
+    const N = P([0, 0]), F = P([-1113, -182]), B = P([-963, 47]), T = P([-1082, 330]), I = P([-850, 236]), G = P([-727, 545])
+    const st = Math.max(3.4, W * .0088), b = this.bmp = document.createElement('canvas'), bw = 1113 * k + 2 * m, bh = 727 * k + 2 * m
+    b.width = Math.ceil(bw * dpr); b.height = Math.ceil(bh * dpr); const q = b.getContext('2d'); q.scale(dpr, dpr)
+    const mid = (a, c, t) => [a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t], sp = sprites('red', st, st * .92, dpr)
+    const panel = (pts, i, shade, inner) => {
+      q.save(); q.beginPath(); pts.forEach(([x, y], j) => j ? q.lineTo(x, y) : q.moveTo(x, y)); q.closePath(); q.clip()
+      q.fillStyle = PAL.red[i][1]; q.fillRect(0, 0, bw, bh)
+      for (let y = 0; y < bh; y += st * .92) for (let x = 0; x < bw; x += st) q.drawImage(sp[i], x, y, sp[i].width / dpr, sp[i].height / dpr)
+      if (shade) { const s = q.createLinearGradient(B[0], B[1], N[0], N[1]); s.addColorStop(0, 'rgba(60,0,6,.42)'); s.addColorStop(1, 'rgba(60,0,6,.1)'); q.fillStyle = s; q.fillRect(0, 0, bw, bh) }
+      if (inner) inner(); q.restore()
+    }
+    const white = (a, c) => this.chain(q, this.line(a, c, st * 1.02), st, '#fff', '#dcc9ca'), red = (a, c) => this.chain(q, this.line(a, c, st * 1.02), st * 1.15, '#c4161c', '#a50f16')
+    panel([N, B, T, I], 2, true)
+    panel([N, F, B], 0, false, () => { for (const t of [.2, .42]) { const c = mid(mid(F, B, .6), N, t); this.motif(q, 'star', c[0], c[1], st * (1 - t) * .62, 'red', 1) } })
+    panel([N, I, G], 0, false, () => { for (const t of [.19, .45, .62]) { const c = mid(mid(I, G, .42), N, t); this.motif(q, 'star', c[0], c[1], st * (1 - t) * (t > .6 ? .95 : 1.2), 'red', 1) } })
+    for (const [a, c] of [[N, F], [F, B], [B, T], [T, I], [I, G], [G, N]]) red(a, c)
+    const off = (a, c, d) => { const l = Math.hypot(c[0] - a[0], c[1] - a[1]), x = -(c[1] - a[1]) / l * d, y = (c[0] - a[0]) / l * d; return [[a[0] + x, a[1] + y], [c[0] + x, c[1] + y]] }
+    const e1 = off(N, F, -st * 2.1), e2 = off(G, N, -st * 2.1)
+    white(mid(...e1, .27), mid(...e1, .93)); white(mid(...e2, .07), mid(...e2, .8)); white(mid(B, N, .02), mid(B, N, .9)); white(T, I); white(I, mid(I, N, .87))
+    // где самолётик стоит в конце и куда привязана нить
+    this.at = [O + W - bw + m, 0]; this.hx = T[0]; this.hy = T[1]
+    const X = x => O + x * W, Y = y => y * H, tx = this.at[0] + T[0], ty = this.at[1] + T[1]
+    const D = [[0, Y(.97)], [O * .5 + X(0) * .5, Y(.99)], [X(.17), Y(.97)], [X(.24), Y(.82)], [X(.3), Y(.69)], [X(.27), Y(.54)], [X(.18), Y(.54)], [X(.08), Y(.54)], [X(.06), Y(.7)], [X(.14), Y(.8)], [X(.23), Y(.91)], [tx - W * .06, ty + H * .2], [tx, ty]]
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); path.setAttribute('d', D.map(([x, y], i) => (i === 0 ? 'M' : i === 1 ? 'C' : ' ') + x + ' ' + y).join(''))
+    const L = path.getTotalLength(), n = this.n = Math.round(L / (st * 1.12)); this.st = st
+    this.pts = Array.from({length: n + 1}, (_, i) => { const p = path.getPointAtLength(L * i / n); return [p.x, p.y] })
+    // куда смотрит нос в каждой точке пути; угол копим без скачков, чтобы петля прошла целиком
+    let a = 0; this.ang = this.pts.map(([x, y], i) => { const [u, v] = this.pts[Math.min(n, i + 3)], [w, z] = this.pts[Math.max(0, i - 3)], t = Math.atan2(v - z, u - w); a += Math.atan2(Math.sin(t - a), Math.cos(t - a)); return a })
+    // снежинки вокруг не двигаются: рисуем один раз
+    const f = this.fon = document.createElement('canvas'); f.width = cv.width; f.height = cv.height; const z = f.getContext('2d'); z.scale(dpr, dpr)
+    this.motif(z, 'star', X(.13), Y(.16), st * .95, 'blue', 0); this.motif(z, 'star', X(.92), Y(.8), st * .8, 'blue', 0); this.motif(z, 'star', X(.55), Y(.93), st * .62, 'red', 0)
+    this.draw(this.p)
+  }
+  draw(p) {
+    const {g, dpr, pts, n, bmp: b} = this, last = Math.max(1, Math.round(n * p))
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.cv.width, this.cv.height); g.drawImage(this.fon, 0, 0); g.setTransform(dpr, 0, 0, dpr, 0, 0)
+    this.chain(g, pts.slice(0, last + 1), this.st * .95, '#c4161c', '#a50f16')
+    if (p >= 1) { g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(b, Math.round(this.at[0] * dpr), Math.round(this.at[1] * dpr)); return }
+    const [x, y] = pts[last], z = Math.max(0, (p - .72) / .28), e = z * z * (3 - 2 * z), turn = Math.round(this.ang[n] / 6.283) * 6.283, a = (this.ang[last] + .3) * (1 - e) + turn * e, k = .36 + .64 * p ** 3
+    g.translate(x, y); g.rotate(a); g.scale(k, k); g.drawImage(b, -this.hx, -this.hy, b.width / dpr, b.height / dpr)
+  }
+  fly() {
+    const t0 = performance.now(), ms = 2800, done = () => { this.p = 1; this.draw(1) }
+    const step = () => { if (this.p >= 1) return; const t = Math.min(1, (performance.now() - t0) / ms); if (t >= 1) return done(); this.p = 1 - (1 - t) ** 2; this.draw(this.p); requestAnimationFrame(step) }
+    step(); setTimeout(done, ms + 400) // вкладка в фоне не рисует кадры: сразу ставим на место
+  }
+}
+for (const c of $$('[data-samolet]')) new Samolet(c)
 
 /* ---------- обложки вяжутся сверху вниз, когда до них долистали ---------- */
 // обложка закрыта, пока не связалась, и браузер откладывает её загрузку: просим заранее
