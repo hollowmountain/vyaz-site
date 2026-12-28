@@ -1,0 +1,14 @@
+# Настройки для хостинга (Apache). Собирает build.py. Переадресацию на https включать в панели Timeweb, не здесь: иначе возможен круг.
+Options -Indexes
+AddDefaultCharset utf-8
+AddType image/webp .webp
+AddType font/woff2 .woff2
+<IfModule mod_headers.c>
+Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self' mailto:; frame-ancestors 'self'"
+Header always set X-Content-Type-Options "nosniff"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+<FilesMatch "\.(webp|mp4|woff2|svg)$">
+Header set Cache-Control "public, max-age=2592000"
+</FilesMatch>
+</IfModule>

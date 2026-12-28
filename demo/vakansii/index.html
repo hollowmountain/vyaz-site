@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="description" content="Локальная форма подачи вакансии с предпросмотром объявления для Telegram-канала."><title>Подать вакансию</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"><script type="module" src="app.js"></script></head>
+<body>
+<template id="pin-icon"><svg class="icon" aria-hidden="true"><use href="icons.svg#pin"></use></svg></template>
+<header class="mast"><div class="wrap mast-inner"><div class="brand"><span class="brand-icon"><svg class="icon" aria-hidden="true"><use href="icons.svg#brand"></use></svg></span>Вакансии</div><span class="demo"><svg class="icon" aria-hidden="true"><use href="icons.svg#flask"></use></svg>Деморежим</span></div></header>
+<main class="wrap">
+<ol class="steps" aria-label="Этапы подачи"><li aria-current="step"><span>1</span>Анкета</li><li><span>2</span>Просмотр</li><li><span>3</span>Отправка</li></ol>
+<section id="editor"><h1 tabindex="-1">Подать вакансию</h1><p class="intro">Заполните анкету для публикации в канале.</p>
+<noscript><p>Для предпросмотра и локальной отправки включите JavaScript.</p></noscript>
+<form id="vacancy" novalidate><p class="required-note"><span class="asterisk">*</span> Обязательные поля</p>
+<details open>
+ <summary><span class="section-icon"><svg class="icon" aria-hidden="true"><use href="icons.svg#brief"></use></svg></span><span class="summary-copy"><strong>Место работы</strong><span>Должность, компания и адрес</span></span><svg class="icon" aria-hidden="true"><use href="icons.svg#chevron"></use></svg></summary>
+ <div class="fields"><div class="field"><label for="role">Должность <span class="asterisk" aria-hidden="true">*</span></label><input id="role" name="role" placeholder="Например, повар" required aria-describedby="error-role"><p class="error" id="error-role" hidden></p></div>
+<div class="field"><label for="company">Компания</label><input id="company" name="company" placeholder="Название компании"></div>
+<div class="field"><label for="city">Город <span class="asterisk" aria-hidden="true">*</span></label><input id="city" name="city" placeholder="Например, Казань" required aria-describedby="error-city"><p class="error" id="error-city" hidden></p></div>
+<div class="field"><label for="address">Адрес</label><input id="address" name="address" placeholder="Улица и номер дома"></div></div>
+</details>
+<details>
+ <summary><span class="section-icon"><svg class="icon" aria-hidden="true"><use href="icons.svg#time"></use></svg></span><span class="summary-copy"><strong>Оплата и время</strong><span>Ставка, график и рабочие часы</span></span><svg class="icon" aria-hidden="true"><use href="icons.svg#chevron"></use></svg></summary>
+ <div class="fields"><div class="field full"><label for="rate">Оплата</label><input id="rate" name="rate" placeholder="Например, 4 200 ₽ за смену"></div>
+<div class="field"><label for="schedule">График</label><input id="schedule" name="schedule" placeholder="Например, 2 через 2"></div>
+<div class="field"><label for="hours">Рабочие часы</label><input id="hours" name="hours" placeholder="Например, с 9:00 до 19:00"></div></div>
+</details>
+<details>
+ <summary><span class="section-icon"><svg class="icon" aria-hidden="true"><use href="icons.svg#text"></use></svg></span><span class="summary-copy"><strong>Описание вакансии</strong><span>Обязанности, требования и условия</span></span><svg class="icon" aria-hidden="true"><use href="icons.svg#chevron"></use></svg></summary>
+ <div class="fields"><div class="field full"><label for="duties">Обязанности</label><textarea id="duties" name="duties" placeholder="Чем предстоит заниматься" rows="3"></textarea></div>
+<div class="field full"><label for="requirements">Требования</label><textarea id="requirements" name="requirements" placeholder="Какие навыки пригодятся" rows="3"></textarea></div>
+<div class="field full"><label for="conditions">Условия</label><textarea id="conditions" name="conditions" placeholder="Что вы предлагаете сотруднику" rows="3"></textarea></div></div>
+</details>
+<details>
+ <summary><span class="section-icon"><svg class="icon" aria-hidden="true"><use href="icons.svg#contact"></use></svg></span><span class="summary-copy"><strong>Контакт и дополнения</strong><span>Способ отклика и другие детали</span></span><svg class="icon" aria-hidden="true"><use href="icons.svg#chevron"></use></svg></summary>
+ <div class="fields"><div class="field full"><label for="contact">Контакт для отклика <span class="asterisk" aria-hidden="true">*</span></label><input id="contact" name="contact" placeholder="@username, телефон или почта" required aria-describedby="error-contact"><p class="error" id="error-contact" hidden></p></div>
+<div class="field full"><label for="extra">Дополнительно</label><textarea id="extra" name="extra" placeholder="Например, можно ли менять смены" rows="3"></textarea></div></div>
+</details></form></section>
+<section id="preview" hidden><h1 tabindex="-1">Предпросмотр</h1><p class="intro">Так вакансия будет выглядеть в канале.</p><article id="post"></article><div class="review-actions"><button class="secondary" id="edit" type="button"><svg class="icon" aria-hidden="true"><use href="icons.svg#edit"></use></svg>Редактировать</button><button class="primary" id="send" type="button"><svg class="icon" aria-hidden="true"><use href="icons.svg#send"></use></svg><span>Отправить на модерацию</span></button></div><p role="alert" id="send-error" class="error" hidden></p></section>
+<section id="success" hidden><div class="receipt-mark"><svg class="icon" aria-hidden="true"><use href="icons.svg#check"></use></svg></div><h1 tabindex="-1">Заявка принята локально</h1><p class="intro">В Telegram ничего не отправлено.</p><button class="primary" id="again" type="button"><svg class="icon" aria-hidden="true"><use href="icons.svg#plus"></use></svg>Подать ещё вакансию</button></section>
+</main><div class="dock" id="dock"><div class="wrap dock-inner"><p class="progress-label"><span class="progress-track" aria-hidden="true"><i></i><i></i><i></i></span><span id="progress">Обязательные поля: 0 из 3</span></p><button type="submit" form="vacancy" class="primary"><svg class="icon" aria-hidden="true"><use href="icons.svg#eye"></use></svg>Посмотреть вакансию</button></div></div></body></html>
