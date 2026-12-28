@@ -426,7 +426,7 @@ if (brief) {
   for (const el of must) el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => { if (el.hasAttribute('aria-invalid')) err(el, bad(el)) })
   const pismo = 'pismo' in brief.dataset
   for (const i of brief.querySelectorAll('[name=gde]')) i.addEventListener('change', () => {
-    if (pismo) { btn.textContent = i.value === 'Telegram' ? 'Отправить в Telegram' : 'Отправить письмом'; stat.textContent = i.value === 'Telegram' ? 'Откроется наш бот. Отвечаем там сами.' : 'Откроется ваша почта с готовым текстом.'; return }
+    if (pismo) { btn.dataset.znak = i.value === 'Telegram' ? 'tg' : 'mail'; btn.textContent = i.value === 'Telegram' ? 'Отправить в Telegram' : 'Отправить письмом'; stat.textContent = i.value === 'Telegram' ? 'Откроется наш бот. Отвечаем там сами.' : 'Откроется ваша почта с готовым текстом.'; return }
     const [t, ph, type, ac] = WAY[i.value]; lab.textContent = t; kon.placeholder = ph; kon.type = type; kon.autocomplete = ac; err(kon, '') })
   // если отправка не прошла, заявка не пропадает: то же самое письмом
   const chto = () => [...brief.querySelectorAll('[name="chto[]"]:checked')].map(i => i.value).join(', ')
